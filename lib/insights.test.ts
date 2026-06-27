@@ -14,6 +14,21 @@ describe("sleepBucket", () => {
     expect(sleepBucket(6.5)).toBe("6-7h");
     expect(sleepBucket(8)).toBe("7h+");
     expect(sleepBucket(null)).toBe("unknown");
+    expect(sleepBucket(6)).toBe("6-7h");
+    expect(sleepBucket(7)).toBe("7h+");
+  });
+});
+
+describe("timeOfDayBucket", () => {
+  it("maps hour boundaries to correct buckets", () => {
+    // Build ISO strings from local Date constructor so getHours() roundtrips correctly
+    // regardless of the machine's timezone — avoids flakiness with hardcoded Z strings.
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 4, 0, 0).toISOString())).toBe("late");
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 5, 0, 0).toISOString())).toBe("morning");
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 12, 0, 0).toISOString())).toBe("afternoon");
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 17, 0, 0).toISOString())).toBe("evening");
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 22, 0, 0).toISOString())).toBe("evening");
+    expect(timeOfDayBucket(new Date(2026, 0, 1, 23, 0, 0).toISOString())).toBe("late");
   });
 });
 
@@ -54,5 +69,12 @@ describe("buildInsights", () => {
     const keys = sleepInsight.groups.map(g => g.key);
     expect(keys).toContain("<6h");
     expect(keys).toContain("7h+");
+
+    // Per-group winrates: "<6h" has 1 win + 1 loss → 0.5; "7h+" has 2 wins → 1.0
+    const g6h = sleepInsight.groups.find(g => g.key === "<6h")!;
+    expect(g6h.winrate).toBeCloseTo(0.5);
+
+    const g7h = sleepInsight.groups.find(g => g.key === "7h+")!;
+    expect(g7h.winrate).toBeCloseTo(1.0);
   });
 });

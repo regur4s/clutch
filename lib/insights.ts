@@ -9,6 +9,8 @@ export function sleepBucket(hours: number | null): "<6h" | "6-7h" | "7h+" | "unk
   return "7h+";
 }
 
+// ponytail: uses JS runtime local timezone — correct when run in the browser (Insights page is a client
+// component); if moved server-side, pass an explicit tz offset instead.
 export function timeOfDayBucket(
   iso: string
 ): "morning" | "afternoon" | "evening" | "late" {
@@ -43,7 +45,7 @@ export function winrateBy(
   }
 
   return Array.from(map.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, { wins, total }]) => ({
       key,
       wins,
@@ -60,6 +62,7 @@ export interface Insight {
   n: number;
 }
 
+// ponytail: uses JS runtime local timezone — correct in browser; pass explicit tz offset if moved server-side.
 /** Convert an ISO timestamp to the local YYYY-MM-DD date string. */
 function localDateStr(iso: string): string {
   const d = new Date(iso);

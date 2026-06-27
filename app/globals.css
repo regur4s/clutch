@@ -2,21 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark gaming aesthetic — all tokens as HSL triples (shadcn convention) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --background: 240 27% 8%;          /* #0f0f1a */
+  --foreground: 240 10% 93%;         /* ~#ededed */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --card: 240 28% 14%;               /* #1a1a2e */
+  --card-foreground: 240 10% 93%;
+
+  --popover: 240 28% 14%;
+  --popover-foreground: 240 10% 93%;
+
+  --primary: 252 85% 65%;            /* vivid indigo/violet */
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 240 20% 18%;
+  --secondary-foreground: 240 10% 90%;
+
+  --muted: 240 20% 15%;
+  --muted-foreground: 240 10% 55%;
+
+  --accent: 252 25% 22%;
+  --accent-foreground: 252 20% 90%;
+
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 240 20% 22%;
+  --input: 240 20% 20%;
+  --ring: 252 85% 65%;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
   font-family: Arial, Helvetica, sans-serif;
 }
 

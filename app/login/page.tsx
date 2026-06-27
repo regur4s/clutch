@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createBrowserClient } from "@supabase/ssr";
+import { getSupabase } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -14,12 +14,8 @@ export default function LoginPage() {
     setError(null);
     setLoading(true);
 
-    // Create the client inside the handler so it is never called during SSR
-    // pre-rendering (where NEXT_PUBLIC_* vars may not be available at build time).
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
+    // getSupabase() is a lazy singleton — safe to call here (browser-only handler).
+    const supabase = getSupabase();
 
     const { error: authError } = await supabase.auth.signInWithOtp({
       email,

@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/client";
 import type { DailyLog, Match, Result } from "./types";
 
 const VALID_RESULTS = new Set<string>(["win", "loss", "draw"]);
@@ -24,7 +24,7 @@ export function toMatch(row: Record<string, unknown>): Match {
 }
 
 async function getUserId(): Promise<string> {
-  const { data, error } = await supabase.auth.getUser();
+  const { data, error } = await getSupabase().auth.getUser();
   if (error || !data.user) throw new Error("not authenticated");
   return data.user.id;
 }
@@ -33,7 +33,7 @@ export async function upsertDailyLog(
   input: Partial<DailyLog> & { date: string }
 ): Promise<void> {
   const user_id = await getUserId();
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from("daily_logs")
     .upsert({ ...input, user_id }, { onConflict: "user_id,date" });
   if (error) throw error;
@@ -43,23 +43,25 @@ export async function insertMatch(
   input: Omit<Match, "id" | "played_at" | "game"> & { played_at?: string }
 ): Promise<void> {
   const user_id = await getUserId();
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from("matches")
     .insert({ ...input, user_id });
   if (error) throw error;
 }
 
 export async function getMatches(): Promise<Match[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("matches")
     .select("*")
     .order("played_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((row) => toMatch(row as Record<string, unknown>));
+  return (data ?? []).map((row: Record<string, unknown>) =>
+    toMatch(row)
+  );
 }
 
 export async function getDailyLogs(): Promise<DailyLog[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("daily_logs")
     .select("*")
     .order("date", { ascending: false });
@@ -69,7 +71,7 @@ export async function getDailyLogs(): Promise<DailyLog[]> {
 
 export async function completeRoutine(routineId: string): Promise<void> {
   const user_id = await getUserId();
-  const { error } = await supabase
+  const { error } = await getSupabase()
     .from("routine_completions")
     .insert({ routine_id: routineId, user_id });
   if (error) throw error;

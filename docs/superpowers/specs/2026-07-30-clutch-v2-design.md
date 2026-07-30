@@ -99,7 +99,7 @@ Must be `"use client"` — uses browser timezone for bucketing.
 
 **Agent/Map bars:**
 - Computed by `winrateBy()` from `lib/insights.ts` (already exists)
-- Sorted by winrate descending (not ASCII sort — override sort in stats page)
+- Sorted by winrate descending: call `winrateBy()` then `.sort((a,b) => b.winrate - a.winrate)` in stats page
 - Show only agents/maps with ≥ 2 matches
 - Bar fill: winrate ≥ 60% = primary red, 40–59% = muted gray, <40% = red dim
 
@@ -189,7 +189,7 @@ export function computeBadges(matches: Match[], completions: RoutineCompletion[]
 | `first_match` | First Blood | ≥1 match logged |
 | `streak_7` | On Fire | warmup streak ≥7 days |
 | `matches_50` | Grinder | ≥50 matches logged |
-| `tilt_proof` | Tilt Proof | won a match after tilt signal would have triggered |
+| `tilt_proof` | Tilt Proof | won a match when the 3 matches before it were all losses (would-have-tilted state) |
 | `comeback` | Comeback | won 3 in a row after losing 3 in a row |
 
 Displayed on Stats page as a 3-column icon grid. Locked badges: 30% opacity, no name shown (mystery until unlocked).

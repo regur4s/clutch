@@ -7,7 +7,7 @@ const TABS = [
   { href: "/warmup", label: "Warmup" },
   { href: "/log", label: "Log" },
   { href: "/training", label: "Training" },
-  { href: "/insights", label: "Insights" },
+  { href: "/stats", label: "Stats" },
 ] as const;
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

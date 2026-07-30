@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DailyLog } from "@/lib/types";
 import { WARMUP_ROUTINE } from "@/lib/routines";
-import { completeRoutine, upsertDailyLog } from "@/lib/db";
+import { completeRoutine, upsertDailyLog, getMatches, getRoutineCompletions } from "@/lib/db";
+import { detectTilt } from "@/lib/tilt";
+import type { TiltSignal } from "@/lib/tilt";
+import { calcStreaks } from "@/lib/streak";
 
 /** Returns today's date as YYYY-MM-DD in the browser's local timezone. */
 function getLocalDate(): string {
@@ -29,6 +32,32 @@ export default function WarmupPage() {
   const [checkinSaving, setCheckinSaving] = useState(false);
   const [checkinSaved, setCheckinSaved] = useState(false);
   const [checkinError, setCheckinError] = useState<string | null>(null);
+
+  // ── Streak + tilt ─────────────────────────────────────────────────
+  const [tilt, setTilt] = useState<TiltSignal | null>(null);
+  const [warmupStreak, setWarmupStreak] = useState(0);
+  const [tiltDismissed, setTiltDismissed] = useState(false);
+
+  useEffect(() => {
+    const dismissed = Number(localStorage.getItem("tilt_dismissed") ?? "0");
+    if (Date.now() - dismissed < 7_200_000) {
+      setTiltDismissed(true);
+      return;
+    }
+    let cancelled = false;
+    async function load() {
+      try {
+        const [matches, completions] = await Promise.all([getMatches(), getRoutineCompletions()]);
+        if (cancelled) return;
+        setTilt(detectTilt(matches));
+        setWarmupStreak(calcStreaks(completions).warmup);
+      } catch {
+        // non-critical — warmup page still works without these
+      }
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, []);
 
   function toggleStep(index: number) {
     setChecked((prev) => prev.map((v, i) => (i === index ? !v : v)));
@@ -89,6 +118,67 @@ export default function WarmupPage() {
             Set yourself up to play your best.
           </p>
         </header>
+
+        {/* ── Warmup streak ───────────────────────────────────────── */}
+        {warmupStreak > 0 && (
+          <div className="flex items-center justify-between bg-card border border-border rounded px-4 py-3">
+            <div>
+              <div className="text-[9px] font-[700] tracking-[.14em] uppercase text-muted-foreground mb-0.5">
+                Warmup Streak
+              </div>
+              <div className="text-2xl font-[900] text-orange-400 leading-none tabular-nums">
+                {warmupStreak}
+              </div>
+              <div className="text-[10px] font-[600] uppercase tracking-[.08em] text-orange-400/60 mt-0.5">
+                days in a row
+              </div>
+            </div>
+            <span className="text-3xl" aria-hidden="true">
+              {warmupStreak >= 3 ? "🔥" : "✨"}
+            </span>
+          </div>
+        )}
+
+        {/* ── Tilt banner ─────────────────────────────────────────── */}
+        {tilt && !tiltDismissed && (
+          <div
+            className="rounded border border-primary/35 bg-primary/6 px-4 py-3 relative overflow-hidden"
+            role="alert"
+          >
+            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary to-orange-400" />
+            <div className="text-[10px] font-[800] tracking-[.16em] uppercase text-primary mb-1.5">
+              ⚠ Tilt Detected
+            </div>
+            <p className="text-sm text-foreground/80 mb-3 leading-relaxed">
+              {tilt.reason}.{" "}
+              {tilt.severity === "stop"
+                ? "Take a break — your winrate drops sharply here."
+                : "Your tilt is high. Consider stopping soon."}
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("tilt_dismissed", String(Date.now()));
+                  setTiltDismissed(true);
+                }}
+                className="flex-1 rounded bg-primary py-2 text-[10px] font-[700] tracking-[.1em] uppercase text-primary-foreground"
+              >
+                Stop Session
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("tilt_dismissed", String(Date.now()));
+                  setTiltDismissed(true);
+                }}
+                className="flex-1 rounded border border-border bg-card py-2 text-[10px] font-[700] tracking-[.1em] uppercase text-muted-foreground"
+              >
+                Keep Playing
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ── Warmup checklist ────────────────────────────────────── */}
         <section className="space-y-4">

@@ -2,41 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Dark gaming aesthetic — all tokens as HSL triples (shadcn convention) */
+/* ── Valorant theme (default) ───────────────────────────── */
 :root {
-  --background: 240 27% 8%;          /* #0f0f1a */
-  --foreground: 240 10% 93%;         /* ~#ededed */
+  --background:             220 27%  5%;
+  --foreground:             220 20% 98%;
+  --card:                   220 22%  9%;
+  --card-foreground:        220 20% 98%;
+  --popover:                220 22%  9%;
+  --popover-foreground:     220 20% 98%;
+  --primary:                  0 72% 56%;
+  --primary-foreground:       0  0% 100%;
+  --secondary:              220 20% 12%;
+  --secondary-foreground:   220 20% 90%;
+  --muted:                  220 20% 12%;
+  --muted-foreground:       220 15% 35%;
+  --accent:                 220 22% 12%;
+  --accent-foreground:      220 20% 90%;
+  --destructive:              0 72% 51%;
+  --destructive-foreground:   0  0% 100%;
+  --border:                 220 20% 14%;
+  --input:                  220 20% 12%;
+  --ring:                     0 72% 56%;
+}
 
-  --card: 240 28% 14%;               /* #1a1a2e */
-  --card-foreground: 240 10% 93%;
-
-  --popover: 240 28% 14%;
-  --popover-foreground: 240 10% 93%;
-
-  --primary: 252 85% 65%;            /* vivid indigo/violet */
-  --primary-foreground: 0 0% 100%;
-
-  --secondary: 240 20% 18%;
-  --secondary-foreground: 240 10% 90%;
-
-  --muted: 240 20% 15%;
-  --muted-foreground: 240 10% 55%;
-
-  --accent: 252 25% 22%;
-  --accent-foreground: 252 20% 90%;
-
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 0 0% 100%;
-
-  --border: 240 20% 22%;
-  --input: 240 20% 20%;
-  --ring: 252 85% 65%;
+/* ── Premium theme (saved, activate via data-theme="premium") ── */
+[data-theme="premium"] {
+  --background:               0  0%  4%;
+  --foreground:              30 10% 94%;
+  --card:                     0  0%  7%;
+  --card-foreground:         30 10% 94%;
+  --popover:                  0  0%  7%;
+  --popover-foreground:      30 10% 94%;
+  --primary:                 42 55% 55%;
+  --primary-foreground:       0  0%  5%;
+  --secondary:                0  0% 10%;
+  --secondary-foreground:    30 10% 85%;
+  --muted:                    0  0%  8%;
+  --muted-foreground:        30 10% 38%;
+  --accent:                   0  0% 10%;
+  --accent-foreground:       30 10% 85%;
+  --destructive:              0 72% 51%;
+  --destructive-foreground:   0  0% 100%;
+  --border:                  42 30% 18%;
+  --input:                    0  0%  9%;
+  --ring:                    42 55% 55%;
 }
 
 body {
   color: hsl(var(--foreground));
   background: hsl(var(--background));
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
 @layer utilities {

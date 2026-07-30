@@ -8,6 +8,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      borderRadius: {
+        none: '0',
+        sm:   '2px',
+        DEFAULT: '2px',
+        md:   '2px',
+        lg:   '2px',
+        xl:   '4px',
+        '2xl': '4px',
+        full: '9999px',
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",

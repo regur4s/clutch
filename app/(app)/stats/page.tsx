@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getMatches, getDailyLogs, getRoutineCompletions } from "@/lib/db";
 import { buildInsights, winrateBy } from "@/lib/insights";
+import { detectTilt } from "@/lib/tilt";
 import { computeBadges } from "@/lib/badges";
 import type { Match, DailyLog, RoutineCompletion } from "@/lib/types";
 import type { Badge } from "@/lib/badges";
@@ -216,6 +217,12 @@ export default function StatsPage() {
   const [completions, setCompletions] = useState<RoutineCompletion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tiltDismissed, setTiltDismissed] = useState(false);
+
+  useEffect(() => {
+    const dismissed = Number(localStorage.getItem("tilt_dismissed") ?? "0");
+    if (Date.now() - dismissed < 7_200_000) setTiltDismissed(true);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -267,6 +274,7 @@ export default function StatsPage() {
     .filter((g) => g.total >= 2)
     .sort((a, b) => b.winrate - a.winrate);
 
+  const tilt = matches.length > 0 ? detectTilt(matches) : null;
   const badges = computeBadges(matches, completions);
   const insights = buildInsights(matches, logs);
 
@@ -285,6 +293,47 @@ export default function StatsPage() {
 
         {!loading && !error && (
           <>
+            {/* ── Tilt banner ─────────────────────────── */}
+            {tilt && !tiltDismissed && (
+              <div
+                className="rounded border border-primary/35 bg-primary/6 px-4 py-3 relative overflow-hidden"
+                role="alert"
+              >
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-primary to-orange-400" />
+                <div className="text-[10px] font-[800] tracking-[.16em] uppercase text-primary mb-1.5">
+                  ⚠ Tilt Detected
+                </div>
+                <p className="text-sm text-foreground/80 mb-3 leading-relaxed">
+                  {tilt.reason}.{" "}
+                  {tilt.severity === "stop"
+                    ? "Take a break — your winrate drops sharply here."
+                    : "Your tilt is high. Consider stopping soon."}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.setItem("tilt_dismissed", String(Date.now()));
+                      setTiltDismissed(true);
+                    }}
+                    className="flex-1 rounded bg-primary py-2 text-[10px] font-[700] tracking-[.1em] uppercase text-primary-foreground"
+                  >
+                    Stop Session
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.setItem("tilt_dismissed", String(Date.now()));
+                      setTiltDismissed(true);
+                    }}
+                    className="flex-1 rounded border border-border bg-card py-2 text-[10px] font-[700] tracking-[.1em] uppercase text-muted-foreground"
+                  >
+                    Keep Playing
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* ── Stats row ───────────────────────────── */}
             <div className="grid grid-cols-3 gap-2">
               <StatCard label="Net RR" value={`${netRR >= 0 ? "+" : ""}${netRR}`} sub="this act" positive={netRR >= 0} />

@@ -22,3 +22,9 @@ export interface Match {
   agent: string | null;
   map: string | null;
 }
+
+export interface RoutineCompletion {
+  id: string;
+  routine_id: string;
+  completed_at: string; // ISO timestamp
+}

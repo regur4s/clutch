@@ -1,5 +1,5 @@
 import { getSupabase } from "@/lib/supabase/client";
-import type { DailyLog, Match, Result } from "./types";
+import type { DailyLog, Match, Result, RoutineCompletion } from "./types";
 
 const VALID_RESULTS = new Set<string>(["win", "loss", "draw"]);
 
@@ -75,4 +75,14 @@ export async function completeRoutine(routineId: string): Promise<void> {
     .from("routine_completions")
     .insert({ routine_id: routineId, user_id });
   if (error) throw error;
+}
+
+export async function getRoutineCompletions(): Promise<RoutineCompletion[]> {
+  const { data, error } = await getSupabase()
+    .from("routine_completions")
+    .select("*")
+    .order("completed_at", { ascending: false })
+    .limit(90);
+  if (error) throw error;
+  return (data ?? []) as RoutineCompletion[];
 }
